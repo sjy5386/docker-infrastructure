@@ -1,3 +1,11 @@
+# MySQL and its backup come from ../mysql, but as a separate server with its own data.
+include:
+  - path:
+      - ../mysql/docker-compose.yml
+      - ./mysql.override.yml
+    project_directory: ../mysql
+    env_file: ./.env
+
 services:
   php:
     build:
@@ -5,6 +13,9 @@ services:
       args:
         PHP_VERSION: ${PHP_VERSION:-8.4}
     restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
     volumes:
       # One home directory per account. See php/hosting.conf for how to add a site.
       - /srv/www:/var/www
@@ -17,13 +28,3 @@ services:
       - 443:443
     extra_hosts:
       - host.docker.internal:host-gateway
-
-  mysql:
-    image: mysql:latest
-    volumes:
-      - ~/docker/mysql/conf.d:/etc/mysql/conf.d
-      - ~/docker/mysql/mysql:/var/lib/mysql
-    environment:
-      MYSQL_RANDOM_ROOT_PASSWORD: yes
-    ports:
-      - 3306:3306

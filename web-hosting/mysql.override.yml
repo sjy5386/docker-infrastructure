@@ -1,0 +1,8 @@
+services:
+  mysql:
+    # Only the sites use this server, over the internal network.
+    ports: !reset []
+
+volumes:
+  mysql-data:
+    name: web-hosting-mysql-data
