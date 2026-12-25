@@ -23,6 +23,8 @@ services:
       # Only root can enter /root, so sites cannot read the private keys.
       - ./ssl:/root/ssl:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
+      # Lets sites use "localhost" as their database host.
+      - mysql-socket:/var/run/mysqld:ro
     ports:
       - 80:80
       - 443:443
