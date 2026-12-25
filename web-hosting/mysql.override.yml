@@ -1,8 +1,11 @@
 services:
   mysql:
-    # Only the sites use this server, over the internal network.
+    # Only the sites use this server, through the socket.
     ports: !reset []
+    volumes:
+      - mysql-socket:/var/run/mysqld
 
 volumes:
   mysql-data:
     name: web-hosting-mysql-data
+  mysql-socket:
