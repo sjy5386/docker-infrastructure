@@ -1,0 +1,15 @@
+services:
+  mysql:
+    image: mysql:${MYSQL_VERSION:-8.4}
+    restart: unless-stopped
+    volumes:
+      - mysql-data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_HOST: localhost
+    ports:
+      - 127.0.0.1:${MYSQL_PORT:-3306}:3306
+
+volumes:
+  mysql-data:
+    external: true
