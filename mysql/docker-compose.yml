@@ -10,7 +10,10 @@ services:
       MYSQL_ROOT_HOST: localhost
       MYSQL_BACKUP_PASSWORD: ${MYSQL_BACKUP_PASSWORD:?}
     ports:
+      # An unset address falls back to localhost, and Compose merges the duplicates.
       - 127.0.0.1:${MYSQL_PORT:-3306}:3306
+      - ${MYSQL_PRIVATE_IP:-127.0.0.1}:${MYSQL_PORT:-3306}:3306
+      - ${MYSQL_PUBLIC_IP:-127.0.0.1}:${MYSQL_PORT:-3306}:3306
     healthcheck:
       # TCP is closed until first-run initialization finishes.
       test: mysqladmin ping -h 127.0.0.1 --silent
