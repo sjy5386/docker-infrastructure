@@ -1,5 +1,7 @@
 services:
   mysql:
+    # Saves about 230 MB of memory. Only detailed performance analysis needs it.
+    command: --performance-schema=OFF
     # Only the sites use this server, through the socket.
     ports: !reset []
     volumes:
