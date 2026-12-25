@@ -1,12 +1,16 @@
 services:
   php:
-    image: php:apache
+    build:
+      context: ./php
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.4}
+    restart: unless-stopped
     volumes:
-      - ~/docker/apache/html:/var/www/html
-      - ~/docker/apache/common.conf:/etc/apache2/conf-enabled/common.conf
-      - ~/docker/apache/sites-enabled:/etc/apache2/sites-enabled
-      - ~/docker/apache/ssl:/root/ssl
-      - ~/docker/apache/static:/root/static
+      # One home directory per account. See php/hosting.conf for how to add a site.
+      - /srv/www:/var/www
+      - ./sites-enabled:/etc/apache2/sites-enabled:ro
+      # Only root can enter /root, so sites cannot read the private keys.
+      - ./ssl:/root/ssl:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
     ports:
       - 80:80
