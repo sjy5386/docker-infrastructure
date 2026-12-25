@@ -5,6 +5,7 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       - ./initdb.d:/docker-entrypoint-initdb.d:ro
+      - ./conf.d:/etc/mysql/conf.d:ro
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_ROOT_HOST: localhost
