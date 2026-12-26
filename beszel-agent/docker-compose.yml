@@ -1,0 +1,23 @@
+# Run this on every server to monitor, including the hub's own.
+services:
+  beszel-agent:
+    image: henrygd/beszel-agent:${BESZEL_VERSION:-0.21}
+    restart: unless-stopped
+    # Needed to read the server's own network traffic.
+    network_mode: host
+    volumes:
+      - beszel-agent-data:/var/lib/beszel-agent
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      HUB_URL: ${BESZEL_HUB_URL:-http://localhost:8090}
+      KEY: ${BESZEL_AGENT_KEY:?}
+      TOKEN: ${BESZEL_AGENT_TOKEN:?}
+      # The agent connects to the hub, so it does not need to listen on a port.
+      DISABLE_SSH: "true"
+    healthcheck:
+      test: ["CMD", "/agent", "health"]
+      start_period: 60s
+
+volumes:
+  # Only holds the fingerprint that identifies this server to the hub.
+  beszel-agent-data:

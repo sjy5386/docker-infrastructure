@@ -1,0 +1,23 @@
+services:
+  beszel:
+    image: henrygd/beszel:${BESZEL_VERSION:-0.21}
+    restart: unless-stopped
+    volumes:
+      - beszel-data:/beszel_data
+    environment:
+      APP_URL: ${BESZEL_APP_URL:-http://localhost:8090}
+      USER_EMAIL: ${BESZEL_USER_EMAIL:?}
+      USER_PASSWORD: ${BESZEL_USER_PASSWORD:?}
+      # Agents connect to the hub, so the hub never has to reach them.
+      DISABLE_SSH: "true"
+    ports:
+      # An unset address falls back to localhost, and Compose merges the duplicates.
+      - 127.0.0.1:${BESZEL_PORT:-8090}:8090
+      - ${BESZEL_PRIVATE_IP:-127.0.0.1}:${BESZEL_PORT:-8090}:8090
+    healthcheck:
+      test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
+      start_period: 60s
+
+volumes:
+  beszel-data:
+    external: true
