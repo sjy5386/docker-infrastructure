@@ -1,11 +1,23 @@
 services:
-  primary:
-    image: redis:latest
+  redis:
+    image: redis:${REDIS_VERSION:-8}
     restart: unless-stopped
+    command: ["--requirepass", "${REDIS_PASSWORD:?}"]
+    volumes:
+      - redis-data:/data
+    environment:
+      # Read by redis-cli, including the health check.
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?}
     ports:
-      - 6379:6379
-  secondary:
-    image: redis:latest
-    restart: unless-stopped
-    ports:
-      - 6380:6379
+      # An unset address falls back to localhost, and Compose merges the duplicates.
+      - 127.0.0.1:${REDIS_PORT:-6379}:6379
+      - ${REDIS_PRIVATE_IP:-127.0.0.1}:${REDIS_PORT:-6379}:6379
+      - ${REDIS_PUBLIC_IP:-127.0.0.1}:${REDIS_PORT:-6379}:6379
+    healthcheck:
+      # Without -e, redis-cli exits successfully even when the server returns an error.
+      test: redis-cli -e ping
+      start_period: 60s
+
+volumes:
+  redis-data:
+    external: true
